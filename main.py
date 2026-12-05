@@ -1,4 +1,4 @@
-
+from src.research_importer import import_all_research
 from pathlib import Path
 from datetime import datetime
 import traceback
@@ -51,6 +51,18 @@ def main():
         print("\n[2/6] EXTRACTING INFORMATION...")
 
         data = extract_all(datasets)
+        # Import additional Perplexity and LinkedIn research
+
+print("\nIMPORTING ADDITIONAL RESEARCH...")
+
+data.setdefault("research_evidence", [])
+
+research_folder = root / "research_input"
+
+data = import_all_research(
+    research_folder,
+    data
+)
 
         # STEP 3
         print("\n[3/6] CLASSIFYING RECORDS...")

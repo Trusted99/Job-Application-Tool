@@ -13,6 +13,7 @@ def export_to_excel(data, output_path):
 
     output_path = Path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    
 
     sheets = {
         "Dashboard": pd.DataFrame([
@@ -30,6 +31,7 @@ def export_to_excel(data, output_path):
         "Job Opportunities": pd.DataFrame(data["jobs"]),
         "Role Families": pd.DataFrame(data["role_families"]),
         "LinkedIn Research": pd.DataFrame(data.get("linkedin_research", [])),
+        "Research Evidence": pd.DataFrame(data.get("research_evidence", [])),
         "Match Candidates": pd.DataFrame(data.get("match_candidates", [])),
         "Review & Verification": pd.DataFrame(data["reviews"])
     }

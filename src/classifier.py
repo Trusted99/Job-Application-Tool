@@ -246,36 +246,30 @@ def classify_job(title, role_families):
     return "Other / Emerging Technology", "No suitable role-family match"
 
 
-def classify_all(data):
-    """
-    Apply classification to extracted records.
-    """
+for person in people:
 
-    people = data["people"]
-    jobs = data["jobs"]
-    role_families = data["role_families"]
+    title = person.get("Job Title", "")
+    existing_category = person.get("Contact Category", "")
 
-    # Classify people
-    for person in people:
-
-        title = person.get("Job Title", "")
+    if title:
 
         category, method = classify_person(title)
 
-        person["Contact Category"] = category
-        person["Classification Method"] = method
+        if category == "Unclassified – Research Required" and existing_category:
+            person["Contact Category"] = existing_category
+            person["Classification Method"] = "Imported category - needs verification"
+        else:
+            person["Contact Category"] = category
+            person["Classification Method"] = method
 
-    # Classify job opportunities
-    for job in jobs:
+    elif existing_category and existing_category != "Unclassified":
 
-        title = job.get("Role", "")
+        person["Classification Method"] = "Imported category - needs verification"
 
-        family, method = classify_job(
-            title,
-            role_families
-        )
+    else:
 
-        job["Role Family"] = family
-        job["Classification Method"] = method
+        person["Contact Category"] = "Unclassified – Research Required"
+        person["Classification Method"] = "No professional title supplied"
+
 
     return data

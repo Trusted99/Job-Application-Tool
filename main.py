@@ -7,17 +7,17 @@ from src.reader import read_all_files
 from src.extractor import extract_all
 from src.classifier import classify_all
 from src.deduplicator import deduplicate_all
-from src.linkedin_matcher import match_all
+from src.research_matcher import run_research_matching
 from src.exporter import export_to_excel
 
 
 def main():
 
-    project_root = Path(__file__).resolve().parent
+    root = Path(__file__).resolve().parent
 
-    input_folder = project_root / "input"
-    output_folder = project_root / "output"
-    logs_folder = project_root / "logs"
+    input_folder = root / "input"
+    output_folder = root / "output"
+    logs_folder = root / "logs"
 
     output_folder.mkdir(exist_ok=True)
     logs_folder.mkdir(exist_ok=True)
@@ -33,40 +33,54 @@ def main():
 
     print("\n====================================")
     print(" CSV JOB RESEARCH EXTRACTOR")
+    print(" ADVANCED RESEARCH EDITION")
     print("====================================")
 
     try:
 
-        # STEP 1: Read files
-        print("\n[1/6] READING INPUT FILES...")
+        # STEP 1
+        print("\n[1/6] READING FILES...")
 
         datasets = read_all_files(input_folder)
 
         if not datasets:
-            print("No supported CSV or Excel files found.")
+            print("No supported input files found.")
             return
 
-        # STEP 2: Extract information
-        print("\n[2/6] EXTRACTING DATA...")
+        # STEP 2
+        print("\n[2/6] EXTRACTING INFORMATION...")
 
         data = extract_all(datasets)
 
-        # STEP 3: Classify records
-        print("\n[3/6] CLASSIFYING DATA...")
+        # STEP 3
+        print("\n[3/6] CLASSIFYING RECORDS...")
 
         data = classify_all(data)
 
-        # STEP 4: Remove duplicates
+        # STEP 4
         print("\n[4/6] REMOVING DUPLICATES...")
 
         data = deduplicate_all(data)
 
-        # STEP 5: Generate LinkedIn searches
-        print("\n[5/6] GENERATING LINKEDIN SEARCHES...")
+        # STEP 5
+        print("\n[5/6] GENERATING LINKEDIN RESEARCH...")
 
-        data = match_all(data)
+        data = run_research_matching(data)
 
-        # Add unmatched people to verification records
+        print(
+            "Research queries generated:",
+            len(data["linkedin_research"])
+        )
+
+        print(
+            "Potential matches identified:",
+            len(data["match_candidates"])
+        )
+
+        # STEP 6
+        print("\n[6/6] EXPORTING EXCEL WORKBOOK...")
+
+        # Add records requiring verification
         for person in data["people"]:
 
             if not person.get("LinkedIn Profile"):
@@ -74,50 +88,57 @@ def main():
                 data["reviews"].append({
                     "Record": person.get("Name", ""),
                     "Job Title": person.get("Job Title", ""),
-                    "Reason": "No actual LinkedIn profile URL supplied",
+                    "Reason": "LinkedIn profile URL missing",
                     "Source File": person.get("Source File", "")
                 })
 
-            elif not person.get("Company") or (
+            if not person.get("Company") or (
                 person.get("Company") == "Not identified"
             ):
 
                 data["reviews"].append({
                     "Record": person.get("Name", ""),
                     "Job Title": person.get("Job Title", ""),
-                    "Reason": "Company association not verified",
+                    "Reason": "Company association not identified",
                     "Source File": person.get("Source File", "")
                 })
 
-        # STEP 6: Export workbook
-        print("\n[6/6] GENERATING EXCEL WORKBOOK...")
-
         export_to_excel(data, output_file)
 
-        # Summary
         summary = f"""
-CSV JOB RESEARCH EXTRACTOR - PROCESSING REPORT
+CSV JOB RESEARCH EXTRACTOR
+ADVANCED RESEARCH EDITION
 
 Date: {datetime.now()}
 
 Files processed: {len(datasets)}
 
-People extracted: {len(data['people'])}
-Organizations extracted: {len(data['organizations'])}
-Job opportunities extracted: {len(data['jobs'])}
-Role families extracted: {len(data['role_families'])}
+People: {len(data['people'])}
+Organizations: {len(data['organizations'])}
+Job opportunities: {len(data['jobs'])}
+Role families: {len(data['role_families'])}
+
+LinkedIn research queries: {len(data['linkedin_research'])}
+Potential matches: {len(data['match_candidates'])}
+
 Records requiring review: {len(data['reviews'])}
 
-Output file:
-{output_file}
+Output: {output_file}
 
 STATUS: SUCCESS
 """
 
         print(summary)
 
-        with open(log_file, "a", encoding="utf-8") as file:
-            file.write(summary + "\n" + "=" * 50 + "\n")
+        with open(
+            log_file,
+            "a",
+            encoding="utf-8"
+        ) as file:
+
+            file.write(
+                summary + "\n" + "=" * 60 + "\n"
+            )
 
     except Exception as error:
 
@@ -128,7 +149,12 @@ STATUS: SUCCESS
 
         print(error_message)
 
-        with open(log_file, "a", encoding="utf-8") as file:
+        with open(
+            log_file,
+            "a",
+            encoding="utf-8"
+        ) as file:
+
             file.write(error_message + "\n")
 
 

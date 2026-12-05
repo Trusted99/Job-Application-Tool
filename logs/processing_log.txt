@@ -1,0 +1,19 @@
+
+CSV JOB RESEARCH EXTRACTOR - PROCESSING REPORT
+
+Date: 2026-12-05 16:17:51.323182
+
+Files processed: 30
+
+People extracted: 41
+Organizations extracted: 21
+Job opportunities extracted: 39
+Role families extracted: 21
+Records requiring review: 58
+
+Output file:
+C:\Users\user\Desktop\CSV_Job_Research_Extractor\output\Job_Research_Master_20261205_161749.xlsx
+
+STATUS: SUCCESS
+
+==================================================

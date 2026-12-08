@@ -1,0 +1,7 @@
+typer
+rich
+pandas
+python-dotenv
+requests
+beautifulsoup4
+sqlalchemy

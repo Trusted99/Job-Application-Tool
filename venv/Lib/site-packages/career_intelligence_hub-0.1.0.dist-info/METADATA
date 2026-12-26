@@ -1,0 +1,52 @@
+Metadata-Version: 2.4
+Name: career-intelligence-hub
+Version: 0.1.0
+Summary: A personal career intelligence and opportunity acquisition platform
+Requires-Python: <3.13,>=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: typer>=0.12
+Requires-Dist: rich>=13.9
+Requires-Dist: sqlalchemy>=2.0
+Requires-Dist: alembic>=1.14
+Requires-Dist: pydantic>=2.10
+Requires-Dist: pydantic-settings>=2.7
+Requires-Dist: httpx>=0.28
+Requires-Dist: python-dotenv>=1.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+
+
+# Career Intelligence Hub
+
+A personal career intelligence and opportunity acquisition platform.
+
+## Project Objectives
+
+- Discover employment opportunities.
+- Research employers.
+- Analyse job requirements.
+- Identify recurring market demands.
+- Recommend relevant portfolio projects.
+- Evaluate candidate suitability.
+- Support application and outreach workflows.
+
+## Technology
+
+- Python 3.12
+- SQLite
+- SQLAlchemy
+- Typer
+- Rich
+- Pydantic
+
+## Development
+
+This project is currently under development.
+
+Development follows five milestones:
+
+1. Foundation and dynamic career configuration.
+2. Job discovery and duplicate resolution.
+3. Employer, job and market intelligence.
+4. Problem intelligence, projects and candidate matching.
+5. Opportunity acquisition and automation.

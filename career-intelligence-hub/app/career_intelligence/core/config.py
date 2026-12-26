@@ -2,11 +2,17 @@
 from functools import lru_cache
 from pathlib import Path
 
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 # Project root directory
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
+ENV_FILE = PROJECT_ROOT / ".env"
+
+# Make the existing root .env available to the environment-backed credential
+# framework. Explicit process environment variables retain precedence.
+load_dotenv(ENV_FILE, override=False)
 
 
 class Settings(BaseSettings):
@@ -38,6 +44,13 @@ def get_settings() -> Settings:
     """Return cached application settings."""
 
     return Settings()
+
+
+def reload_environment() -> Settings:
+    """Reload the root environment file and return fresh application settings."""
+    load_dotenv(ENV_FILE, override=False)
+    get_settings.cache_clear()
+    return get_settings()
 
 
 settings = get_settings()

@@ -4,7 +4,7 @@ from sqlalchemy import (
     CheckConstraint,
     Float,
     ForeignKey,
-    Integer,
+    JSON,
     String,
     UniqueConstraint,
 )
@@ -44,6 +44,22 @@ class RoleSearchProfile(Base, TimestampMixin):
     employment_type: Mapped[str | None] = mapped_column(
         String(50),
         nullable=True,
+    )
+
+    preferred_seniority: Mapped[str | None] = mapped_column(
+        String(50), nullable=True,
+    )
+
+    preferred_countries: Mapped[list[str]] = mapped_column(
+        JSON, default=list, nullable=False,
+    )
+
+    preferred_locations: Mapped[list[str]] = mapped_column(
+        JSON, default=list, nullable=False,
+    )
+
+    employment_types: Mapped[list[str]] = mapped_column(
+        JSON, default=list, nullable=False,
     )
 
     min_experience_years: Mapped[float | None] = mapped_column(
@@ -106,7 +122,7 @@ class RoleSearchTerm(Base, TimestampMixin):
             name="uq_role_search_terms_profile_term_type",
         ),
         CheckConstraint(
-            "term_type IN ('keyword', 'alternative_title', 'exclusion')",
+            "term_type IN ('keyword', 'alternative_title', 'required_skill', 'exclusion')",
             name="valid_search_term_type",
         ),
     )

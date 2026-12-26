@@ -12,6 +12,46 @@ from career_intelligence.modules.job_discovery.adzuna import (
     check_adzuna_credentials,
     register_adzuna,
 )
+from career_intelligence.modules.job_discovery.persistence import (
+    JobNormalizationService,
+    JobImportResult,
+    JobImportService,
+    JobPersistenceService,
+    sanitize_provider_payload,
+)
+from career_intelligence.modules.job_discovery.duplicates import (
+    CONFIRMED_DUPLICATE,
+    NOT_DUPLICATE,
+    PENDING,
+    DuplicateCandidate,
+    DuplicateDetectionService,
+    DuplicateMatchingConfig,
+    DuplicateReviewService,
+)
+from career_intelligence.modules.job_discovery.matching import (
+    EXCLUDED,
+    POSSIBLE_MATCH,
+    STRONG_MATCH,
+    WEAK_MATCH,
+    JobRoleMatchingService,
+    RoleMatchEvaluation,
+    RoleMatchingConfig,
+)
+from career_intelligence.modules.job_discovery.orchestration import (
+    DiscoveryExecutionReport,
+    DiscoveryOrchestrationService,
+    DiscoveryRequest,
+)
+from career_intelligence.modules.job_discovery.reporting import DiscoveryReportService
+from career_intelligence.modules.job_discovery.employers import (
+    EmployerResolutionResult,
+    EmployerResolutionService,
+    normalize_domain,
+    normalize_employer_name,
+)
+from career_intelligence.modules.job_discovery.market_intelligence import (
+    DemandPeriod, JobAttributeService, JobDemandService, MarketIntelligenceReportService,
+)
 
 __all__ = [
     "JobSourceService", "CanonicalJobService", "JobCollectionRunService",
@@ -19,4 +59,14 @@ __all__ = [
     "ConnectorRegistry", "InvalidCredentialsError", "JobDiscoveryService",
     "DiscoveryService", "DiscoveryOutcome",
     "register_adzuna", "check_adzuna_credentials", "AdzunaCredentialStatus",
+    "JobImportService", "JobImportResult", "sanitize_provider_payload",
+    "JobNormalizationService", "JobPersistenceService",
+    "DuplicateCandidate", "DuplicateDetectionService", "DuplicateMatchingConfig",
+    "DuplicateReviewService", "PENDING", "CONFIRMED_DUPLICATE", "NOT_DUPLICATE",
+    "JobRoleMatchingService", "RoleMatchingConfig", "RoleMatchEvaluation",
+    "STRONG_MATCH", "POSSIBLE_MATCH", "WEAK_MATCH", "EXCLUDED",
+    "DiscoveryOrchestrationService", "DiscoveryExecutionReport", "DiscoveryRequest",
+    "DiscoveryReportService",
+    "EmployerResolutionService", "EmployerResolutionResult", "normalize_domain", "normalize_employer_name",
+    "JobAttributeService", "JobDemandService", "MarketIntelligenceReportService", "DemandPeriod",
 ]

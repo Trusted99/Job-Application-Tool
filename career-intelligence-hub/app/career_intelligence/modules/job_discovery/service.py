@@ -129,7 +129,8 @@ class JobCollectionRunService:
     def update_status(db: Session, run_id: int, status: str, *, completed_at: datetime | None = None,
                       listings_found: int | None = None, listings_created: int | None = None,
                       listings_updated: int | None = None, errors_count: int | None = None,
-                      error_summary: str | None = None, skip_reason: str | None = None) -> JobCollectionRun:
+                      error_summary: str | None = None, skip_reason: str | None = None,
+                      **metrics: Any) -> JobCollectionRun:
         run = db.get(JobCollectionRun, run_id)
         if run is None:
             raise ValueError("Collection run not found.")
@@ -141,6 +142,15 @@ class JobCollectionRunService:
                              ("error_summary", error_summary), ("skip_reason", skip_reason)):
             if value is not None:
                 setattr(run, field, value)
+        allowed_metrics = {
+            "providers_attempted", "providers_skipped", "jobs_retrieved", "jobs_normalized",
+            "canonical_jobs_created", "duplicate_candidates", "role_matches_created", "role_matches_updated", "errors", "warnings",
+        }
+        unknown_metrics = set(metrics) - allowed_metrics
+        if unknown_metrics:
+            raise ValueError(f"Unsupported collection metric: {sorted(unknown_metrics)[0]}.")
+        for field, value in metrics.items():
+            setattr(run, field, value)
         db.commit()
         db.refresh(run)
         return run

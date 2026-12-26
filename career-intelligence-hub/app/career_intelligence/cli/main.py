@@ -16,6 +16,8 @@ from career_intelligence.modules.candidate.service import CandidateService
 from career_intelligence.modules.career_tracks.service import CareerTrackService
 from career_intelligence.modules.job_roles.service import JobRoleService
 from career_intelligence.modules.search_profiles.service import SearchProfileService
+from career_intelligence.modules.job_discovery.orchestration import DiscoveryOrchestrationService
+from career_intelligence.modules.job_discovery.reporting import DiscoveryReportService
 
 
 # ============================================================
@@ -42,6 +44,7 @@ tracks_app = typer.Typer(name="tracks", help="Manage career tracks.")
 roles_app = typer.Typer(name="roles", help="Manage job roles.")
 search_profiles_app = typer.Typer(name="search-profiles", help="Manage role search profiles.")
 search_terms_app = typer.Typer(name="terms", help="Manage profile search terms.")
+discovery_app = typer.Typer(name="discovery", help="Run and inspect job discovery.")
 search_profiles_app.add_typer(search_terms_app, name="terms")
 
 app.add_typer(db_app, name="db")
@@ -49,6 +52,7 @@ app.add_typer(profile_app, name="profile")
 app.add_typer(tracks_app, name="tracks")
 app.add_typer(roles_app, name="roles")
 app.add_typer(search_profiles_app, name="search-profiles")
+app.add_typer(discovery_app, name="discovery")
 
 
 # ============================================================
@@ -100,6 +104,49 @@ def database_check():
         logger.exception("Database health check failed")
         console.print("[bold red]Database connection failed![/bold red]")
         raise typer.Exit(code=1)
+
+
+@discovery_app.command("run")
+def run_discovery(
+    country: str | None = typer.Option(None, help="Override the country from active search profiles."),
+    location: str | None = typer.Option(None, help="Optional location override."),
+):
+    """Run discovery through registered providers."""
+    with SessionLocal() as db:
+        report = DiscoveryOrchestrationService().run_discovery(db, country=country, location=location)
+        console.print(f"[green]Discovery completed for {len(report.runs)} provider run(s).[/green]")
+        for run in report.runs:
+            console.print(f"Run {run.id}: {run.status} | retrieved {run.jobs_retrieved} | errors {run.errors_count}")
+
+
+@discovery_app.command("latest")
+def latest_discovery_report():
+    """Show the latest discovery run report."""
+    with SessionLocal() as db:
+        run = DiscoveryReportService.latest(db)
+        summary = DiscoveryReportService.summarize(run)
+        if summary is None:
+            console.print("[yellow]No discovery runs found.[/yellow]")
+            return
+        for key, value in summary.items():
+            console.print(f"{key}: {value}")
+
+
+@discovery_app.command("history")
+def discovery_history(limit: int = typer.Option(20, min=1, max=100)):
+    """List recent discovery runs."""
+    with SessionLocal() as db:
+        runs = DiscoveryReportService.history(db, limit=limit)
+        if not runs:
+            console.print("[yellow]No discovery runs found.[/yellow]")
+            return
+        table = Table(title="Discovery History")
+        for heading in ("ID", "Source", "Status", "Retrieved", "Created", "Errors"):
+            table.add_column(heading)
+        for run in runs:
+            table.add_row(str(run.id), str(run.job_source_id), run.status, str(run.jobs_retrieved),
+                          str(run.listings_created), str(run.errors_count))
+        console.print(table)
 
 
 # ============================================================

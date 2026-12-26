@@ -13,6 +13,12 @@ from career_intelligence.domain.models.job_discovery import (
     JobProviderCredential,
     ProviderCredential,
     SourceListing,
+    DuplicateReview,
+)
+from career_intelligence.domain.models.job_matching import JobRoleMatch
+from career_intelligence.domain.models.employer import Employer, EmployerIdentityReview, EmployerObservation
+from career_intelligence.domain.models.market_intelligence import (
+    CanonicalJobSkill, CanonicalJobTechnology, JobAttributeEvidence, Skill, Technology,
 )
 
 __all__ = [
@@ -28,4 +34,10 @@ __all__ = [
     "ProviderCredential",
     "Credential",
     "JobProviderCredential",
+    "DuplicateReview",
+    "JobRoleMatch",
+    "Employer",
+    "EmployerObservation",
+    "EmployerIdentityReview",
+    "Skill", "Technology", "CanonicalJobSkill", "CanonicalJobTechnology", "JobAttributeEvidence",
 ]

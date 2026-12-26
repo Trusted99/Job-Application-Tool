@@ -67,5 +67,9 @@ class JobRole(Base, TimestampMixin):
         uselist=False,
     )
 
+    job_matches: Mapped[list["JobRoleMatch"]] = relationship(
+        back_populates="job_role", cascade="all, delete-orphan"
+    )
+
     def __repr__(self) -> str:
         return f"<JobRole(id={self.id}, title={self.title!r})>"

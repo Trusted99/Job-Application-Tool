@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from tests.fixtures.http_responses import response_sequence
 from career_intelligence.integrations.job_discovery.http import (
@@ -50,10 +51,47 @@ def test_provider_parser_boundary_keeps_raw_response():
     assert parsed.jobs[0].external_id == "x"
 
 
+def test_invalid_normalized_response_is_rejected():
+    with pytest.raises(ValidationError):
+        normalize_jobs(
+            RawProviderResponse(status_code=200, payload={"jobs": [{}]}),
+            [{"external_id": "missing-title"}],
+        )
+
+
+def test_missing_optional_job_fields_are_supported():
+    item = NormalizedJobPosting(title="Role", raw_payload={"id": "x"})
+    assert item.company_name is None
+    assert item.location is None
+    assert item.date_posted is None
+
+
 def test_http_client_uses_mock_transport_and_closes_connection():
     transport = response_sequence([{"jobs": []}])
     with HttpClient(transport=transport) as client:
         assert client.request_json("GET", "https://provider.example/jobs") == {"jobs": []}
+
+
+def test_http_client_supports_separate_connection_and_request_timeouts():
+    with HttpClient(HttpClientConfig(connect_timeout_seconds=1.5, request_timeout_seconds=4.0)) as client:
+        assert client._client.timeout.connect == 1.5
+        assert client._client.timeout.read == 4.0
+
+
+def test_http_client_classifies_exhausted_transport_timeout():
+    attempts = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        raise httpx.ReadTimeout("timed out", request=request)
+
+    from career_intelligence.integrations.job_discovery.http import HttpRequestError
+
+    with HttpClient(HttpClientConfig(max_retries=1), transport=httpx.MockTransport(handler), sleeper=lambda _: None) as client:
+        with pytest.raises(HttpRequestError):
+            client.request("GET", "https://provider.example/jobs")
+    assert attempts == 2
 
 
 def test_http_client_retries_rate_limits_and_honors_retry_after():

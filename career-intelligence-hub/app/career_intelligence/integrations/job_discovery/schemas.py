@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
@@ -32,6 +33,11 @@ class NormalizedJobPosting(BaseModel):
     raw_source_payload: dict[str, Any] = Field(
         default_factory=dict, validation_alias=AliasChoices("raw_source_payload", "raw_payload")
     )
+    salary_min: Decimal | None = None
+    salary_max: Decimal | None = None
+    salary_currency: str | None = None
+    salary_period: str | None = None
+    salary_original: str | None = None
 
     @property
     def employer(self) -> str | None:

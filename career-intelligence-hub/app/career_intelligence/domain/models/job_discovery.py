@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, func
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, Numeric, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship, synonym
 
 from career_intelligence.core.base import Base
@@ -54,9 +54,30 @@ class CanonicalJob(Base, TimestampMixin):
     date_posted: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     date_expires: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
+    merged_into_canonical_job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("canonical_jobs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
 
     source_listings: Mapped[list["SourceListing"]] = relationship(
         back_populates="canonical_job", passive_deletes=True
+    )
+    role_matches: Mapped[list["JobRoleMatch"]] = relationship(
+        back_populates="canonical_job", cascade="all, delete-orphan"
+    )
+    employer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("employers.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    employer: Mapped["Employer | None"] = relationship(back_populates="jobs")
+    salary_min: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
+    salary_max: Mapped[float | None] = mapped_column(Numeric(14, 2), nullable=True)
+    salary_currency: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    salary_period: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    salary_original: Mapped[str | None] = mapped_column(Text, nullable=True)
+    skill_links: Mapped[list["CanonicalJobSkill"]] = relationship(back_populates="canonical_job", cascade="all, delete-orphan")
+    technology_links: Mapped[list["CanonicalJobTechnology"]] = relationship(back_populates="canonical_job", cascade="all, delete-orphan")
+    attribute_evidence: Mapped[list["JobAttributeEvidence"]] = relationship(back_populates="canonical_job", cascade="all, delete-orphan")
+    merged_into: Mapped["CanonicalJob | None"] = relationship(
+        remote_side="CanonicalJob.id", foreign_keys=[merged_into_canonical_job_id]
     )
 
 
@@ -109,6 +130,16 @@ class JobCollectionRun(Base, TimestampMixin):
     errors_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     error_summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     skip_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    providers_attempted: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    providers_skipped: Mapped[dict[str, str]] = mapped_column(JSON, default=dict, nullable=False)
+    jobs_retrieved: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    jobs_normalized: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    canonical_jobs_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    duplicate_candidates: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    role_matches_created: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    role_matches_updated: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    errors: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
+    warnings: Mapped[list[str]] = mapped_column(JSON, default=list, nullable=False)
 
     job_source: Mapped["JobSource"] = relationship(back_populates="collection_runs")
 
@@ -141,3 +172,43 @@ class ProviderCredential(Base, TimestampMixin):
 # A concise alias for callers that do not need the provider-specific prefix.
 Credential = ProviderCredential
 JobProviderCredential = ProviderCredential
+
+
+class DuplicateReview(Base, TimestampMixin):
+    """Human-reviewable evidence that two canonical jobs may be duplicates."""
+
+    __tablename__ = "duplicate_reviews"
+    __table_args__ = (
+        UniqueConstraint("canonical_job_id_a", "canonical_job_id_b", name="uq_duplicate_reviews_job_pair"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    canonical_job_id_a: Mapped[int] = mapped_column(
+        ForeignKey("canonical_jobs.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    canonical_job_id_b: Mapped[int] = mapped_column(
+        ForeignKey("canonical_jobs.id", ondelete="RESTRICT"), nullable=False, index=True
+    )
+    similarity_score: Mapped[float] = mapped_column(Float, nullable=False)
+    matching_signals: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict, nullable=False)
+    status: Mapped[str] = mapped_column(String(30), default="pending", nullable=False, index=True)
+    decision: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    merged_into_canonical_job_id: Mapped[int | None] = mapped_column(
+        ForeignKey("canonical_jobs.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+
+    canonical_job_a: Mapped["CanonicalJob"] = relationship(
+        foreign_keys=[canonical_job_id_a]
+    )
+    canonical_job_b: Mapped["CanonicalJob"] = relationship(
+        foreign_keys=[canonical_job_id_b]
+    )
+
+    @property
+    def review_status(self) -> str:
+        return self.status
+
+    @review_status.setter
+    def review_status(self, value: str) -> None:
+        self.status = value

@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class HttpClientConfig:
     timeout_seconds: float = 20.0
+    connect_timeout_seconds: float | None = None
+    request_timeout_seconds: float | None = None
     max_retries: int = 2
     backoff_seconds: float = 0.25
     max_backoff_seconds: float = 30.0
@@ -45,7 +47,18 @@ class HttpClient:
                  sleeper: Callable[[float], None] = time.sleep) -> None:
         self.config = config or HttpClientConfig()
         self._sleeper = sleeper
-        self._client = httpx.Client(timeout=self.config.timeout_seconds, transport=transport)
+        connect_timeout = self.config.connect_timeout_seconds or self.config.timeout_seconds
+        request_timeout = self.config.request_timeout_seconds or self.config.timeout_seconds
+        self._client = httpx.Client(
+            timeout=httpx.Timeout(
+                request_timeout,
+                connect=connect_timeout,
+                read=request_timeout,
+                write=request_timeout,
+                pool=request_timeout,
+            ),
+            transport=transport,
+        )
 
     def __enter__(self) -> "HttpClient":
         return self

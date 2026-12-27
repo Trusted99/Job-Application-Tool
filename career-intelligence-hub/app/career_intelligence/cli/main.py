@@ -1,4 +1,5 @@
 
+import json
 import logging
 
 import typer
@@ -18,6 +19,8 @@ from career_intelligence.modules.job_roles.service import JobRoleService
 from career_intelligence.modules.search_profiles.service import SearchProfileService
 from career_intelligence.modules.job_discovery.orchestration import DiscoveryOrchestrationService
 from career_intelligence.modules.job_discovery.reporting import DiscoveryReportService
+from career_intelligence.modules.job_discovery.intelligence_reporting import UnifiedIntelligenceReportService
+from career_intelligence.modules.portfolio_alignment import PortfolioAlignmentService
 
 
 # ============================================================
@@ -45,6 +48,8 @@ roles_app = typer.Typer(name="roles", help="Manage job roles.")
 search_profiles_app = typer.Typer(name="search-profiles", help="Manage role search profiles.")
 search_terms_app = typer.Typer(name="terms", help="Manage profile search terms.")
 discovery_app = typer.Typer(name="discovery", help="Run and inspect job discovery.")
+intelligence_app = typer.Typer(name="intelligence", help="Inspect unified market, employer and problem intelligence.")
+portfolio_app = typer.Typer(name="portfolio", help="Inspect project portfolio artifacts and market alignment.")
 search_profiles_app.add_typer(search_terms_app, name="terms")
 
 app.add_typer(db_app, name="db")
@@ -53,6 +58,8 @@ app.add_typer(tracks_app, name="tracks")
 app.add_typer(roles_app, name="roles")
 app.add_typer(search_profiles_app, name="search-profiles")
 app.add_typer(discovery_app, name="discovery")
+app.add_typer(intelligence_app, name="intelligence")
+app.add_typer(portfolio_app, name="portfolio")
 
 
 # ============================================================
@@ -147,6 +154,86 @@ def discovery_history(limit: int = typer.Option(20, min=1, max=100)):
             table.add_row(str(run.id), str(run.job_source_id), run.status, str(run.jobs_retrieved),
                           str(run.listings_created), str(run.errors_count))
         console.print(table)
+
+
+def _print_intelligence(payload: dict) -> None:
+    console.print_json(json.dumps(payload, default=str))
+
+
+@intelligence_app.command("market")
+def intelligence_market(days: int | None = typer.Option(None, min=1, help="Limit results to jobs observed in the last N days.")):
+    """Show unified job-market demand and recurring problems."""
+    from career_intelligence.modules.job_discovery.market_intelligence import DemandPeriod
+    with SessionLocal() as db:
+        _print_intelligence(UnifiedIntelligenceReportService.market(db, period=DemandPeriod.days(days) if days else None))
+
+
+@intelligence_app.command("track")
+def intelligence_track(track_id: int, days: int | None = typer.Option(None, min=1, help="Limit results to the last N days.")):
+    """Show intelligence for a configured career track."""
+    from career_intelligence.modules.job_discovery.market_intelligence import DemandPeriod
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(UnifiedIntelligenceReportService.career_track(db, track_id, period=DemandPeriod.days(days) if days else None))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
+
+
+@intelligence_app.command("employer")
+def intelligence_employer(employer_id: int, days: int | None = typer.Option(None, min=1, help="Limit results to the last N days.")):
+    """Show a consolidated employer intelligence profile."""
+    from career_intelligence.modules.job_discovery.market_intelligence import DemandPeriod
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(UnifiedIntelligenceReportService.employer(db, employer_id, period=DemandPeriod.days(days) if days else None))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
+
+
+@intelligence_app.command("problem")
+def intelligence_problem(problem_id: int):
+    """Show evidence and context for a recurring market problem."""
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(UnifiedIntelligenceReportService.problem(db, problem_id))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
+
+
+@intelligence_app.command("opportunity")
+def intelligence_opportunity(job_id: int):
+    """Show an evidence-backed opportunity summary for a canonical job."""
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(UnifiedIntelligenceReportService.opportunity(db, job_id))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
+
+
+@portfolio_app.command("report")
+def portfolio_report(plan_id: int):
+    """Show portfolio readiness and opportunity alignment for an execution plan."""
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(PortfolioAlignmentService.report(db, plan_id))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
+
+
+@portfolio_app.command("readiness")
+def portfolio_readiness(plan_id: int):
+    """Show artifact-based portfolio readiness indicators and gaps."""
+    try:
+        with SessionLocal() as db:
+            _print_intelligence(PortfolioAlignmentService.readiness(db, plan_id))
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(code=1)
 
 
 # ============================================================

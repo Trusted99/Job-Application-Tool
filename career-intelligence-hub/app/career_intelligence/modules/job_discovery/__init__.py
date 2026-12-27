@@ -52,6 +52,10 @@ from career_intelligence.modules.job_discovery.employers import (
 from career_intelligence.modules.job_discovery.market_intelligence import (
     DemandPeriod, JobAttributeService, JobDemandService, MarketIntelligenceReportService,
 )
+from career_intelligence.modules.job_discovery.employer_hiring import EmployerHiringService
+from career_intelligence.modules.job_discovery.problem_intelligence import (
+    ProblemDemandService, ProblemReportService, ProblemService, normalize_problem_title,
+)
 
 __all__ = [
     "JobSourceService", "CanonicalJobService", "JobCollectionRunService",
@@ -69,4 +73,6 @@ __all__ = [
     "DiscoveryReportService",
     "EmployerResolutionService", "EmployerResolutionResult", "normalize_domain", "normalize_employer_name",
     "JobAttributeService", "JobDemandService", "MarketIntelligenceReportService", "DemandPeriod",
+    "EmployerHiringService",
+    "ProblemService", "ProblemDemandService", "ProblemReportService", "normalize_problem_title",
 ]

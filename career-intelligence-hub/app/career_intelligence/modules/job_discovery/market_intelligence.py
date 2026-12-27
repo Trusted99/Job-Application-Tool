@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from career_intelligence.domain.models import (
     CanonicalJob, CanonicalJobSkill, CanonicalJobTechnology, JobAttributeEvidence,
-    JobRole, JobRoleMatch, Skill, Technology,
+    Employer, JobRole, JobRoleMatch, Skill, Technology,
 )
 
 
@@ -75,20 +75,71 @@ class JobDemandService:
     def skill_demand(db: Session, *, period: DemandPeriod | None = None, country: str | None = None, location: str | None = None, employer_id: int | None = None, job_role_id: int | None = None) -> list[dict[str, Any]]:
         statement = select(Skill.id, Skill.name, func.count(distinct(CanonicalJobSkill.canonical_job_id)).label("demand_count")).join(CanonicalJobSkill, CanonicalJobSkill.skill_id == Skill.id).join(CanonicalJob, CanonicalJob.id == CanonicalJobSkill.canonical_job_id).where(CanonicalJob.is_active.is_(True)).group_by(Skill.id, Skill.name)
         statement = _job_filters(statement, period=period, country=country, location=location, employer_id=employer_id, job_role_id=job_role_id)
-        return [{"id": row.id, "name": row.name, "demand_count": row.demand_count} for row in db.execute(statement.order_by(func.count(distinct(CanonicalJobSkill.canonical_job_id)).desc(), Skill.name)).all()]
+        return [{"id": row.id, "name": row.name, "demand_count": row.demand_count,
+                 "job_ids": _supporting_job_ids(db, CanonicalJobSkill, CanonicalJobSkill.skill_id == row.id,
+                                                 period=period, country=country, location=location,
+                                                 employer_id=employer_id, job_role_id=job_role_id)}
+                for row in db.execute(statement.order_by(func.count(distinct(CanonicalJobSkill.canonical_job_id)).desc(), Skill.name)).all()]
 
     @staticmethod
     def technology_demand(db: Session, **filters: Any) -> list[dict[str, Any]]:
         period = filters.pop("period", None)
         statement = select(Technology.id, Technology.name, func.count(distinct(CanonicalJobTechnology.canonical_job_id)).label("demand_count")).join(CanonicalJobTechnology, CanonicalJobTechnology.technology_id == Technology.id).join(CanonicalJob, CanonicalJob.id == CanonicalJobTechnology.canonical_job_id).where(CanonicalJob.is_active.is_(True)).group_by(Technology.id, Technology.name)
         statement = _job_filters(statement, period=period, **filters)
-        return [{"id": row.id, "name": row.name, "demand_count": row.demand_count} for row in db.execute(statement.order_by(func.count(distinct(CanonicalJobTechnology.canonical_job_id)).desc(), Technology.name)).all()]
+        return [{"id": row.id, "name": row.name, "demand_count": row.demand_count,
+                 "job_ids": _supporting_job_ids(db, CanonicalJobTechnology, CanonicalJobTechnology.technology_id == row.id,
+                                                 period=period, country=filters.get("country"),
+                                                 location=filters.get("location"), employer_id=filters.get("employer_id"),
+                                                 job_role_id=filters.get("job_role_id"))}
+                for row in db.execute(statement.order_by(func.count(distinct(CanonicalJobTechnology.canonical_job_id)).desc(), Technology.name)).all()]
 
     @staticmethod
-    def role_demand(db: Session, *, period: DemandPeriod | None = None, country: str | None = None, location: str | None = None, employer_id: int | None = None) -> list[dict[str, Any]]:
+    def role_demand(db: Session, *, period: DemandPeriod | None = None, country: str | None = None, location: str | None = None, employer_id: int | None = None, job_role_id: int | None = None) -> list[dict[str, Any]]:
         statement = select(JobRole.id, JobRole.title, func.count(distinct(CanonicalJob.id)).label("demand_count")).join(JobRoleMatch, JobRoleMatch.job_role_id == JobRole.id).join(CanonicalJob, CanonicalJob.id == JobRoleMatch.canonical_job_id).where(CanonicalJob.is_active.is_(True)).group_by(JobRole.id, JobRole.title)
         statement = _job_filters(statement, period=period, country=country, location=location, employer_id=employer_id)
-        return [{"id": row.id, "title": row.title, "demand_count": row.demand_count} for row in db.execute(statement.order_by(func.count(distinct(CanonicalJob.id)).desc(), JobRole.title)).all()]
+        if job_role_id is not None:
+            statement = statement.where(JobRoleMatch.job_role_id == job_role_id)
+        return [{"id": row.id, "title": row.title, "demand_count": row.demand_count,
+                 "job_ids": _supporting_job_ids(db, JobRoleMatch, JobRoleMatch.job_role_id == row.id,
+                                                 period=period, country=country, location=location,
+                                                 employer_id=employer_id)}
+                for row in db.execute(statement.order_by(func.count(distinct(CanonicalJob.id)).desc(), JobRole.title)).all()]
+
+    @staticmethod
+    def employer_demand(db: Session, *, period: DemandPeriod | None = None,
+                        country: str | None = None, location: str | None = None) -> list[dict[str, Any]]:
+        statement = (select(Employer.id, Employer.name,
+                            func.count(distinct(CanonicalJob.id)).label("demand_count"))
+                     .join(CanonicalJob, CanonicalJob.employer_id == Employer.id)
+                     .where(CanonicalJob.is_active.is_(True))
+                     .group_by(Employer.id, Employer.name))
+        statement = _job_filters(statement, period=period, country=country, location=location)
+        return [{"id": row.id, "name": row.name, "demand_count": row.demand_count,
+                 "job_ids": _supporting_job_ids(db, None, CanonicalJob.employer_id == row.id,
+                                                 period=period, country=country, location=location)}
+                for row in db.execute(statement.order_by(func.count(distinct(CanonicalJob.id)).desc(), Employer.name)).all()]
+
+    @staticmethod
+    def country_demand(db: Session, *, period: DemandPeriod | None = None) -> list[dict[str, Any]]:
+        return _dimension_demand(db, CanonicalJob.country, period=period)
+
+    @staticmethod
+    def location_demand(db: Session, *, period: DemandPeriod | None = None,
+                        country: str | None = None) -> list[dict[str, Any]]:
+        return _dimension_demand(db, CanonicalJob.location, period=period, country=country)
+
+    @staticmethod
+    def missing_data_counts(db: Session, *, period: DemandPeriod | None = None) -> dict[str, int]:
+        """Return explicit missing-data counts; an empty demand list is not treated as missing data."""
+        statement = select(CanonicalJob).where(CanonicalJob.is_active.is_(True))
+        statement = _job_filters(statement, period=period)
+        jobs = db.scalars(statement).all()
+        return {
+            "employer": sum(job.employer_id is None for job in jobs),
+            "country": sum(not job.country for job in jobs),
+            "location": sum(not job.location for job in jobs),
+            "date_posted": sum(job.date_posted is None for job in jobs),
+        }
 
 
 class MarketIntelligenceReportService:
@@ -103,6 +154,22 @@ class MarketIntelligenceReportService:
     @staticmethod
     def most_demanded_roles(db: Session, limit: int = 10, **filters: Any) -> list[dict[str, Any]]:
         return JobDemandService.role_demand(db, **filters)[:limit]
+
+    @staticmethod
+    def most_demanded_employers(db: Session, limit: int = 10, **filters: Any) -> list[dict[str, Any]]:
+        return JobDemandService.employer_demand(db, **filters)[:limit]
+
+    @staticmethod
+    def most_demanded_countries(db: Session, limit: int = 10, **filters: Any) -> list[dict[str, Any]]:
+        return JobDemandService.country_demand(db, **filters)[:limit]
+
+    @staticmethod
+    def most_demanded_locations(db: Session, limit: int = 10, **filters: Any) -> list[dict[str, Any]]:
+        return JobDemandService.location_demand(db, **filters)[:limit]
+
+    @staticmethod
+    def missing_data_counts(db: Session, **filters: Any) -> dict[str, int]:
+        return JobDemandService.missing_data_counts(db, **filters)
 
 
 def _get_or_create(db: Session, model: type[Skill] | type[Technology], name: str, category: str | None):
@@ -122,9 +189,9 @@ def _get_or_create(db: Session, model: type[Skill] | type[Technology], name: str
 
 def _job_filters(statement, *, period: DemandPeriod | None = None, country: str | None = None, location: str | None = None, employer_id: int | None = None, job_role_id: int | None = None):
     if period and period.since:
-        statement = statement.where(CanonicalJob.date_posted.is_(None) | (CanonicalJob.date_posted >= period.since))
+        statement = statement.where(CanonicalJob.date_posted.is_not(None), CanonicalJob.date_posted >= period.since)
     if period and period.until:
-        statement = statement.where(CanonicalJob.date_posted.is_(None) | (CanonicalJob.date_posted <= period.until))
+        statement = statement.where(CanonicalJob.date_posted.is_not(None), CanonicalJob.date_posted <= period.until)
     if country:
         statement = statement.where(func.lower(CanonicalJob.country) == country.casefold())
     if location:
@@ -134,3 +201,29 @@ def _job_filters(statement, *, period: DemandPeriod | None = None, country: str 
     if job_role_id is not None:
         statement = statement.join(JobRoleMatch, JobRoleMatch.canonical_job_id == CanonicalJob.id).where(JobRoleMatch.job_role_id == job_role_id)
     return statement
+
+
+def _supporting_job_ids(db: Session, association_model, attribute_filter, *, period: DemandPeriod | None = None,
+                        country: str | None = None, location: str | None = None,
+                        employer_id: int | None = None, job_role_id: int | None = None) -> list[int]:
+    statement = select(CanonicalJob.id).where(CanonicalJob.is_active.is_(True), attribute_filter)
+    if association_model is not None:
+        statement = statement.join(association_model, association_model.canonical_job_id == CanonicalJob.id)
+    statement = _job_filters(statement, period=period, country=country, location=location,
+                             employer_id=employer_id, job_role_id=job_role_id)
+    return list(db.scalars(statement.distinct().order_by(CanonicalJob.id)).all())
+
+
+def _dimension_demand(db: Session, column, *, period: DemandPeriod | None = None,
+                      country: str | None = None) -> list[dict[str, Any]]:
+    statement = (select(column.label("dimension"), func.count(distinct(CanonicalJob.id)).label("demand_count"))
+                 .where(CanonicalJob.is_active.is_(True), column.is_not(None))
+                 .group_by(column))
+    statement = _job_filters(statement, period=period, country=country)
+    results = []
+    for row in db.execute(statement.order_by(func.count(distinct(CanonicalJob.id)).desc(), column)).all():
+        ids_statement = select(CanonicalJob.id).where(CanonicalJob.is_active.is_(True), column == row.dimension)
+        ids_statement = _job_filters(ids_statement, period=period, country=country)
+        results.append({"name": row.dimension, "demand_count": row.demand_count,
+                        "job_ids": list(db.scalars(ids_statement.order_by(CanonicalJob.id)).all())})
+    return results

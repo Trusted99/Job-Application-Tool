@@ -1,4 +1,5 @@
 from decimal import Decimal
+from datetime import datetime, timedelta, timezone
 
 from career_intelligence.domain.models import CanonicalJob, JobAttributeEvidence, JobRoleMatch, RoleSearchProfile
 from career_intelligence.integrations.job_discovery.schemas import NormalizedJobPosting
@@ -67,3 +68,31 @@ def test_salary_values_preserve_currency_period_and_original_text(db):
     assert job.salary_currency == "GHS"
     assert job.salary_period == "month"
     assert job.salary_original == "GHS 1,000-1,500 monthly"
+
+
+def test_demand_reports_include_supporting_jobs_and_dimensions(db):
+    first = imported_job(db, "one", "Analyst", country="GH", location="Accra", employer="Acme")
+    second = imported_job(db, "two", "Analyst", country="GH", location="Kumasi", employer="Acme")
+    JobAttributeService.attach_skill(db, first.id, "Python")
+    JobAttributeService.attach_skill(db, second.id, "Python")
+
+    skill = JobDemandService.skill_demand(db)[0]
+    assert skill["demand_count"] == 2
+    assert skill["job_ids"] == sorted([first.id, second.id])
+    assert JobDemandService.employer_demand(db)[0]["name"] == "Acme"
+    assert JobDemandService.employer_demand(db)[0]["job_ids"] == sorted([first.id, second.id])
+    assert JobDemandService.country_demand(db)[0]["name"] == "GH"
+    assert JobDemandService.location_demand(db)[0]["demand_count"] == 1
+    assert JobDemandService.missing_data_counts(db)["date_posted"] == 2
+
+
+def test_period_filters_exclude_jobs_without_known_posting_date(db):
+    recent = imported_job(db, "recent", "Analyst")
+    old = imported_job(db, "old", "Analyst")
+    recent.date_posted = datetime.now(timezone.utc) - timedelta(days=2)
+    old.date_posted = datetime.now(timezone.utc) - timedelta(days=90)
+    JobAttributeService.attach_skill(db, recent.id, "Python")
+    JobAttributeService.attach_skill(db, old.id, "Python")
+    demand = JobDemandService.skill_demand(db, period=DemandPeriod.days(30))
+    assert demand[0]["demand_count"] == 1
+    assert demand[0]["job_ids"] == [recent.id]

@@ -1,0 +1,185 @@
+2026-12-26 09:17:23 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 09:23:06 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 09:23:06 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 09:23:06 | INFO | sqlalchemy.engine.Engine | SELECT 1
+2026-12-26 09:23:06 | INFO | sqlalchemy.engine.Engine | [generated in 0.00176s] ()
+2026-12-26 09:23:06 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 09:23:06 | INFO | career_intelligence.cli.main | Database health check successful
+2026-12-26 09:30:59 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 09:31:20 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 09:31:20 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 09:31:20 | INFO | sqlalchemy.engine.Engine | SELECT 1
+2026-12-26 09:31:20 | INFO | sqlalchemy.engine.Engine | [generated in 0.00205s] ()
+2026-12-26 09:31:20 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 09:31:20 | INFO | career_intelligence.cli.main | Database health check successful
+2026-12-26 10:05:02 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:05:24 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:05:24 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:05:24 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:05:24 | INFO | sqlalchemy.engine.Engine | [generated in 0.00076s] ()
+2026-12-26 10:05:24 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:05:40 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | [generated in 0.00071s] ()
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | INSERT INTO candidates (full_name, email, location, professional_summary) VALUES (?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | [generated in 0.00524s] ('Nyamadi Philip', 'philipnyamadi99@gmail.com', 'Ghana', 'A job Seeker')
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | COMMIT
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates 
+WHERE candidates.id = ?
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | [generated in 0.00075s] (1,)
+2026-12-26 10:06:33 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:06:48 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:06:48 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:06:48 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:06:48 | INFO | sqlalchemy.engine.Engine | [generated in 0.00073s] ()
+2026-12-26 10:06:48 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:24:21 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:44:33 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:44:51 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:44:51 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:44:51 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.is_active IS 1 ORDER BY career_tracks.created_at DESC
+2026-12-26 10:44:51 | INFO | sqlalchemy.engine.Engine | [generated in 0.00068s] ()
+2026-12-26 10:44:51 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:16 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:16 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:16 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.is_active IS 1 AND job_roles.is_archived IS 0 ORDER BY job_roles.created_at DESC
+2026-12-26 10:45:16 | INFO | sqlalchemy.engine.Engine | [generated in 0.00081s] ()
+2026-12-26 10:45:16 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:19 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:19 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:19 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.id = ?
+2026-12-26 10:45:20 | INFO | sqlalchemy.engine.Engine | [generated in 0.13339s] (1,)
+2026-12-26 10:45:20 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:23 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:23 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:23 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.id = ?
+2026-12-26 10:45:23 | INFO | sqlalchemy.engine.Engine | [generated in 0.00065s] (1,)
+2026-12-26 10:45:23 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:26 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:26 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:26 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.id = ?
+2026-12-26 10:45:26 | INFO | sqlalchemy.engine.Engine | [generated in 0.00107s] (1,)
+2026-12-26 10:45:26 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:28 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:29 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:29 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.is_active IS 1 AND job_roles.is_archived IS 0 ORDER BY job_roles.created_at DESC
+2026-12-26 10:45:29 | INFO | sqlalchemy.engine.Engine | [generated in 0.00113s] ()
+2026-12-26 10:45:29 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:31 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:31 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:31 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.is_archived IS 0 ORDER BY job_roles.created_at DESC
+2026-12-26 10:45:31 | INFO | sqlalchemy.engine.Engine | [generated in 0.00276s] ()
+2026-12-26 10:45:31 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:34 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:45:34 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:45:34 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.id, job_roles.career_track_id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.id = ?
+2026-12-26 10:45:34 | INFO | sqlalchemy.engine.Engine | [generated in 0.00070s] (1,)
+2026-12-26 10:45:34 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:45:36 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:46:04 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:46:04 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:46:04 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.is_active IS 1 ORDER BY career_tracks.created_at DESC
+2026-12-26 10:46:04 | INFO | sqlalchemy.engine.Engine | [generated in 0.00073s] ()
+2026-12-26 10:46:04 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:49:47 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:49:47 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:49:47 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks ORDER BY career_tracks.created_at DESC
+2026-12-26 10:49:47 | INFO | sqlalchemy.engine.Engine | [generated in 0.00096s] ()
+2026-12-26 10:49:47 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:50:06 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:50:30 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | [generated in 0.00108s] ()
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | INSERT INTO career_tracks (candidate_id, name, description, is_active) VALUES (?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | [generated in 0.00249s] (1, 'Healthcare Data Science', 'Applying data science, analytics and machine learning to healthcare problems.', 1)
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | COMMIT
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.id = ?
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | [generated in 0.00695s] (1,)
+2026-12-26 10:50:31 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:51:02 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | [generated in 0.00087s] ()
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | INSERT INTO career_tracks (candidate_id, name, description, is_active) VALUES (?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | [generated in 0.00081s] (1, 'Cybersecurity', 'Web Application Security Testing', 1)
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | COMMIT
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.id = ?
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | [generated in 0.00302s] (2,)
+2026-12-26 10:51:21 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:51:39 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | SELECT candidates.id, candidates.full_name, candidates.email, candidates.location, candidates.professional_summary, candidates.created_at, candidates.updated_at 
+FROM candidates ORDER BY candidates.id
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | [generated in 0.00100s] ()
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | INSERT INTO career_tracks (candidate_id, name, description, is_active) VALUES (?, ?, ?, ?) RETURNING id, created_at, updated_at
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | [generated in 0.00071s] (1, 'Full-Stack Software Engineering', 'Solving real life problems with software', 1)
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | COMMIT
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.id = ?
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | [generated in 0.00168s] (3,)
+2026-12-26 10:52:01 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 10:52:15 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | SELECT career_tracks.id, career_tracks.candidate_id, career_tracks.name, career_tracks.description, career_tracks.is_active, career_tracks.created_at, career_tracks.updated_at 
+FROM career_tracks 
+WHERE career_tracks.is_active IS 1 ORDER BY career_tracks.created_at DESC
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | [generated in 0.00091s] ()
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | SELECT job_roles.career_track_id, job_roles.id, job_roles.title, job_roles.description, job_roles.seniority, job_roles.is_active, job_roles.is_archived, job_roles.created_at, job_roles.updated_at 
+FROM job_roles 
+WHERE job_roles.career_track_id IN (?, ?, ?)
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | [generated in 0.00658s] (3, 2, 1)
+2026-12-26 10:52:15 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 11:11:06 | INFO | __main__ | Career Intelligence Hub started
+2026-12-26 11:11:06 | INFO | __main__ | Career Intelligence Hub started
+2026-12-26 11:13:19 | INFO | __main__ | Career Intelligence Hub started
+2026-12-26 11:13:19 | INFO | sqlalchemy.engine.Engine | BEGIN (implicit)
+2026-12-26 11:13:19 | INFO | sqlalchemy.engine.Engine | SELECT role_search_profiles.id, role_search_profiles.job_role_id, role_search_profiles.location, role_search_profiles.remote_preference, role_search_profiles.employment_type, role_search_profiles.preferred_seniority, role_search_profiles.preferred_countries, role_search_profiles.preferred_locations, role_search_profiles.employment_types, role_search_profiles.min_experience_years, role_search_profiles.max_experience_years, role_search_profiles.is_enabled, role_search_profiles.created_at, role_search_profiles.updated_at 
+FROM role_search_profiles ORDER BY role_search_profiles.id
+2026-12-26 11:13:19 | INFO | sqlalchemy.engine.Engine | [generated in 0.00408s] ()
+2026-12-26 11:13:19 | INFO | sqlalchemy.engine.Engine | ROLLBACK
+2026-12-26 11:14:26 | INFO | __main__ | Career Intelligence Hub started
+2026-12-26 15:17:39 | INFO | __main__ | Career Intelligence Hub started
+2026-12-26 15:30:01 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:30:06 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:30:08 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:30:12 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:31:59 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:32:04 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-26 15:32:08 | INFO | career_intelligence.cli.main | Career Intelligence Hub started
+2026-12-27 05:14:45 | INFO | __main__ | Career Intelligence Hub started
+2026-12-27 06:01:18 | INFO | __main__ | Career Intelligence Hub started

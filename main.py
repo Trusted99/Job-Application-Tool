@@ -52,17 +52,16 @@ def main():
 
         data = extract_all(datasets)
         # Import additional Perplexity and LinkedIn research
+        print("\nIMPORTING ADDITIONAL RESEARCH...")
 
-print("\nIMPORTING ADDITIONAL RESEARCH...")
+        data.setdefault("research_evidence", [])
 
-data.setdefault("research_evidence", [])
+        research_folder = root / "research_input"
 
-research_folder = root / "research_input"
-
-data = import_all_research(
-    research_folder,
-    data
-)
+        data = import_all_research(
+            research_folder,
+            data
+        )
 
         # STEP 3
         print("\n[3/6] CLASSIFYING RECORDS...")
